@@ -7,7 +7,6 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -28,7 +27,7 @@ app.post('/api/analyze', async (req, res) => {
 
     try {
         const orchestrator = new Orchestrator();
-        const result = await orchestrator.run(keyword);
+        const result = await orchestrator.run(keyword, false); // false to not write to disk (for Vercel)
 
         res.json({
             success: true,
@@ -45,7 +44,12 @@ app.post('/api/analyze', async (req, res) => {
     }
 });
 
-app.listen(port, () => {
-    console.log(`Server is running at http://localhost:${port}`);
-    console.log('Open your browser and navigate to this URL to use the Web UI.');
-});
+if (process.env.NODE_ENV !== 'production') {
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => {
+        console.log(`Server is running at http://localhost:${port}`);
+        console.log('Open your browser and navigate to this URL to use the Web UI.');
+    });
+}
+
+export default app;

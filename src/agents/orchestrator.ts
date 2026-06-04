@@ -13,7 +13,7 @@ export class Orchestrator {
         this.videoStatsAgent = new VideoStatsAgent();
     }
 
-    async run(keyword: string): Promise<{ report: string; videos: VideoStats[]; filepath: string }> {
+    async run(keyword: string, saveToFile: boolean = true): Promise<{ report: string; videos: VideoStats[]; filepath?: string }> {
         console.log(`[Orchestrator] Starting research for keyword: "${keyword}"`);
 
         // 1. Search for videos
@@ -33,14 +33,21 @@ export class Orchestrator {
         console.log(`[Orchestrator] Requesting trend analysis from Gemini...`);
         const reportMarkdown = await this.generateReport(keyword, topVideos);
 
-        // 4. Save report
-        const dateStr = new Date().toISOString().split('T')[0];
-        const safeKeyword = keyword.replace(/[^a-zA-Z0-9가-힣]/g, '_');
-        const filename = `trend_report_${safeKeyword}_${dateStr}.md`;
-        const filepath = path.join(process.cwd(), filename);
+        let filepath;
+        if (saveToFile) {
+            // 4. Save report
+            const dateStr = new Date().toISOString().split('T')[0];
+            const safeKeyword = keyword.replace(/[^a-zA-Z0-9가-힣]/g, '_');
+            const filename = `trend_report_${safeKeyword}_${dateStr}.md`;
+            filepath = path.join(process.cwd(), filename);
 
-        fs.writeFileSync(filepath, reportMarkdown, 'utf-8');
-        console.log(`[Orchestrator] Report saved to ${filepath}`);
+            try {
+                fs.writeFileSync(filepath, reportMarkdown, 'utf-8');
+                console.log(`[Orchestrator] Report saved to ${filepath}`);
+            } catch (err) {
+                console.warn(`[Orchestrator] Could not save file to disk (might be read-only file system): ${err}`);
+            }
+        }
 
         return { report: reportMarkdown, videos: topVideos, filepath };
     }
