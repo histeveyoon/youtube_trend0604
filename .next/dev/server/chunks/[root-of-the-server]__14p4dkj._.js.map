@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 106, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/steve/Downloads/vibe_0604/app/api/auth/%5B...nextauth%5D/route.ts"],"sourcesContent":["import NextAuth from \"next-auth\"\r\nimport GoogleProvider from \"next-auth/providers/google\"\r\n\r\nconst handler = NextAuth({\r\n    providers: [\r\n        GoogleProvider({\r\n            clientId: process.env.GOOGLE_CLIENT_ID || \"\",\r\n            clientSecret: process.env.GOOGLE_CLIENT_SECRET || \"\",\r\n        }),\r\n    ],\r\n    secret: process.env.NEXTAUTH_SECRET,\r\n})\r\n\r\nexport { handler as GET, handler as POST }\r\n"],"names":["handler","providers","clientId","process","env","GOOGLE_CLIENT_ID","clientSecret","GOOGLE_CLIENT_SECRET","secret","NEXTAUTH_SECRET"],"mappings":";;;;;;AAAA;AACA;;;AAEA,MAAMA,UAAU,IAAA,kJAAQ,EAAC;IACrBC,WAAW;QACP,IAAA,gKAAc,EAAC;YACXC,UAAUC,QAAQC,GAAG,CAACC,gBAAgB,IAAI;YAC1CC,cAAcH,QAAQC,GAAG,CAACG,oBAAoB,IAAI;QACtD;KACH;IACDC,QAAQL,QAAQC,GAAG,CAACK,eAAe;AACvC"}}]
+}
