@@ -1,0 +1,633 @@
+# YouTube Trend Research Agent – Technical Specification (Multi-Agent Architecture v2026)
+
+## [목표 확인]
+
+YouTube 콘텐츠 크리에이터가 매일 확인해야 하는:
+
+* 어떤 주제가 뜨고 있는가?
+* 어떤 채널이 급성장하는가?
+* 어떤 키워드가 상승 중인가?
+* 어떤 제목/썸네일 패턴이 먹히는가?
+
+를 자동으로 수집·분석·리포트하는 AI 기반 Research Agent 플랫폼 구축
+
+---
+
+# 1. 제품 개요
+
+## Product Name
+
+YouTube Trend Research Agent
+
+## Target Users
+
+* AI 뉴스 채널 운영자
+* NXP/반도체 기술 블로거
+* Shorts 제작자
+* 유튜브 마케팅 팀
+* 콘텐츠 기획자
+
+---
+
+# 2. 핵심 가치
+
+현재 문제
+
+```text
+YouTube 검색
+↓
+영상 수백개 확인
+↓
+채널 분석
+↓
+트렌드 정리
+
+(1~2시간 소요)
+```
+
+Agent 사용
+
+```text
+키워드 입력
+↓
+AI Agent 실행
+↓
+트렌드 리포트 생성
+
+(3~5분)
+```
+
+---
+
+# 3. 최신 Multi-Agent Architecture
+
+```text
+                    ┌─────────────┐
+                    │   User UI   │
+                    └──────┬──────┘
+                           │
+                           ▼
+
+                 Master Orchestrator Agent
+                           │
+      ┌────────────────────┼────────────────────┐
+      │                    │                    │
+      ▼                    ▼                    ▼
+
+Keyword Agent      Video Agent      Channel Agent
+
+      │                    │                    │
+
+      ▼                    ▼                    ▼
+
+Trend Agent      Thumbnail Agent    Competitor Agent
+
+      │                    │                    │
+      └────────────────────┼────────────────────┘
+                           ▼
+
+                  Report Generator Agent
+                           │
+                           ▼
+
+                     Final Dashboard
+```
+
+---
+
+# 4. Agent 상세 설계
+
+---
+
+## Agent 1
+
+### Keyword Discovery Agent
+
+역할
+
+```text
+트렌드 키워드 탐색
+```
+
+데이터 소스
+
+* YouTube Search API
+* YouTube Suggest API
+* Google Trends
+
+수집
+
+```json
+{
+  "keyword": "gemini 3",
+  "searchVolume": 125000,
+  "growthRate": 230,
+  "competition": "medium"
+}
+```
+
+산출
+
+```text
+오늘의 상승 키워드 TOP 20
+```
+
+---
+
+## Agent 2
+
+### Viral Video Detection Agent
+
+역할
+
+```text
+급상승 영상 탐지
+```
+
+공식
+
+GrowthRate=\frac{CurrentViews-PreviousViews}{PreviousViews}\times100
+
+예시
+
+```text
+24시간 조회수 증가율
+48시간 조회수 증가율
+7일 조회수 증가율
+```
+
+판단
+
+```text
+100% 이상 → Hot
+300% 이상 → Viral
+1000% 이상 → Explosive
+```
+
+산출
+
+```text
+이번 주 폭발 성장 영상 TOP 50
+```
+
+---
+
+## Agent 3
+
+### Channel Intelligence Agent
+
+역할
+
+```text
+급성장 채널 탐지
+```
+
+수집 데이터
+
+```json
+{
+  "subscribers": 102000,
+  "subscriberGrowth": 21.4,
+  "avgViews": 52300,
+  "uploadFrequency": 3
+}
+```
+
+분석
+
+* 성장속도
+* 업로드 빈도
+* 평균 조회수
+* Shorts 비중
+
+산출
+
+```text
+Emerging Channels TOP 20
+```
+
+---
+
+## Agent 4
+
+### Competitor Analysis Agent
+
+역할
+
+```text
+경쟁 채널 분석
+```
+
+분석 항목
+
+```text
+채널 규모
+업로드 패턴
+콘텐츠 카테고리
+주요 키워드
+썸네일 스타일
+제목 스타일
+```
+
+출력
+
+```text
+경쟁채널 벤치마킹 리포트
+```
+
+---
+
+## Agent 5
+
+### Title Pattern Analysis Agent
+
+역할
+
+```text
+조회수 높은 제목 패턴 추출
+```
+
+GPT 분석 예시
+
+```text
+"GPT-6 Is Here"
+
+패턴:
+[AI 모델명] + Is Here
+
+-------------------
+
+"I Tried Gemini 3"
+
+패턴:
+I Tried + [기술]
+```
+
+클러스터링
+
+```text
+How To
+Breaking News
+Comparison
+Review
+Prediction
+Experiment
+```
+
+출력
+
+```text
+고성능 제목 템플릿 TOP 30
+```
+
+---
+
+## Agent 6
+
+### Thumbnail Intelligence Agent
+
+역할
+
+```text
+썸네일 시각 분석
+```
+
+분석
+
+Vision Model
+
+* GPT-4o
+* Gemini Flash Vision
+
+수집
+
+```text
+텍스트 개수
+표정
+색상
+대비
+레이아웃
+아이콘
+```
+
+출력
+
+```text
+현재 트렌드 썸네일 스타일
+```
+
+예시
+
+```text
+AI 뉴스
+
+검정 배경
+노란 강조
+큰 숫자
+AI 로고
+```
+
+---
+
+## Agent 7
+
+### Trend Synthesis Agent
+
+역할
+
+모든 Agent 결과 통합
+
+입력
+
+```text
+Keyword Agent
+Video Agent
+Channel Agent
+Thumbnail Agent
+```
+
+GPT 분석
+
+출력
+
+```text
+오늘 뜨는 주제
+
+1. Gemini
+2. AI Agent
+3. Robotics
+4. OpenAI
+5. NVIDIA
+```
+
+---
+
+## Agent 8
+
+### Report Generator Agent
+
+최종 리포트 생성
+
+---
+
+### Daily Trend Report
+
+```text
+오늘의 상승 키워드
+
+1. Gemini
+2. AI Agent
+3. Nvidia
+
+----------------
+
+급상승 영상
+
+TOP 10
+
+----------------
+
+급성장 채널
+
+TOP 10
+
+----------------
+
+제목 패턴
+
+TOP 5
+
+----------------
+
+추천 콘텐츠 아이디어
+
+10개
+```
+
+---
+
+# 5. 추천 기술 스택
+
+## Frontend
+
+```text
+React 19
+TypeScript
+Vite
+Tailwind CSS
+shadcn/ui
+TanStack Query
+Recharts
+```
+
+---
+
+## Backend
+
+```text
+Next.js API Route
+또는
+
+Vercel Serverless Functions
+```
+
+---
+
+## AI Layer
+
+### Primary
+
+[Google Gemini API](https://ai.google.dev?utm_source=chatgpt.com)
+
+```text
+gemini-2.5-pro
+gemini-2.5-flash
+```
+
+---
+
+### Secondary
+
+[OpenAI Platform](https://platform.openai.com?utm_source=chatgpt.com)
+
+```text
+GPT-5
+GPT-5-mini
+```
+
+---
+
+## Workflow Engine
+
+### 추천
+
+[LangGraph](https://langchain-ai.github.io/langgraph/?utm_source=chatgpt.com)
+
+이유
+
+```text
+Multi-Agent 구조 구현 최적
+State 관리 가능
+Agent 협업 용이
+```
+
+---
+
+## Database
+
+```text
+PostgreSQL
+```
+
+ORM
+
+```text
+Prisma
+```
+
+캐시
+
+```text
+Redis
+```
+
+---
+
+# 6. 데이터 파이프라인
+
+```text
+Cron Job
+
+매 3시간 실행
+        │
+        ▼
+
+YouTube API 수집
+        │
+        ▼
+
+Raw Data 저장
+        │
+        ▼
+
+Agent 분석
+        │
+        ▼
+
+Trend Score 계산
+        │
+        ▼
+
+Report 생성
+        │
+        ▼
+
+Dashboard 반영
+```
+
+---
+
+# 7. Dashboard 구성
+
+## Overview
+
+```text
+오늘의 트렌드 점수
+급상승 키워드
+급상승 채널
+급상승 영상
+```
+
+---
+
+## Research
+
+```text
+Keyword Explorer
+Trend Explorer
+Competitor Explorer
+```
+
+---
+
+## AI Insights
+
+```text
+콘텐츠 아이디어 생성
+제목 생성
+썸네일 전략 생성
+```
+
+---
+
+# 8. Phase Roadmap
+
+## Phase 1 (MVP)
+
+2주
+
+### 구현
+
+* YouTube API 연동
+* Keyword Search
+* Viral Video Detection
+* GPT Trend Report
+
+핵심 가치 검증
+
+---
+
+## Phase 2
+
+4주
+
+### 구현
+
+* Competitor Analysis
+* Channel Growth Tracking
+* Title Pattern Analysis
+
+---
+
+## Phase 3
+
+6주+
+
+### 구현
+
+* Thumbnail Vision Analysis
+* Multi-Agent Workflow
+* Auto Daily Report
+* Slack/Discord 전송
+* Email Newsletter
+
+---
+
+# 최종 권장 아키텍처
+
+```text
+Frontend
+React + Vite + TypeScript
+
+Backend
+Vercel Serverless
+
+AI
+Gemini 2.5 Flash
++
+GPT-5
+
+Workflow
+LangGraph Multi-Agent
+
+DB
+PostgreSQL + Prisma
+
+Cache
+Redis
+
+Deployment
+Vercel
+```
+
+이 구조라면 AI 뉴스 채널, NXP 기술 블로그, Shorts 채널을 모두 지원하면서 향후 "AI 콘텐츠 전략 플랫폼"으로 확장 가능한 수준의 프로덕션 아키텍처를 구축할 수 있습니다.

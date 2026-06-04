@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+trend_report_*.md
+.DS_Store
